@@ -1,5 +1,12 @@
 # Channel Blocker (Fixed)
 
+![version](https://img.shields.io/badge/version-v3.0.5.1-blue)
+![license](https://img.shields.io/badge/license-BSD--3--Clause-green)
+![platform](https://img.shields.io/badge/platform-Chrome%20Extension-4285F4?logo=googlechrome&logoColor=white)
+![manifest](https://img.shields.io/badge/manifest-V3-orange)
+![language](https://img.shields.io/badge/language-EN%20%7C%20%E4%B8%AD%E6%96%87-blueviolet)
+![status](https://img.shields.io/badge/status-community%20fix-lightgrey)
+
 [English](#english) | [中文](#中文)
 
 ---
