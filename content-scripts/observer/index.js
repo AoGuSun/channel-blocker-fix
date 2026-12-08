@@ -263,7 +263,13 @@ function createSearchObserver() {
                 observerOptions: [
                     {
                         anchorSelector: "ytd-video-renderer[class='style-scope ytd-item-section-renderer']",
-                        userChannelName: ["yt-formatted-string#text[class='style-scope ytd-channel-name']"],
+                        userChannelName: [
+                            // 2026 DOM: the visible byline is a yt-text-view-model
+                            // next to the legacy (often hidden) ytd-channel-name.
+                            "div#attributed-channel-name a[href]",
+                            "div#attributed-channel-name yt-text-view-model span",
+                            "yt-formatted-string#text[class='style-scope ytd-channel-name']",
+                        ],
                         videoTitle: ["yt-formatted-string[class='style-scope ytd-video-renderer']"],
                     },
                     {

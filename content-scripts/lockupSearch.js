@@ -22,6 +22,9 @@ function addCandidate(set, value) {
     if (!s) return;
     if (s.startsWith("@")) s = s.slice(1);
     s = s.replace(/^Go to channel\s+/i, "").trim();
+    // Collaboration videos list two channels separated by a delimiter whose
+    // second span reads e.g. "and PIVOT 公式チャンネル"; strip the connector.
+    s = s.replace(/^(and|と|、)\s*/i, "").trim();
     if (s) set.add(s);
 }
 
@@ -41,7 +44,9 @@ function channelCandidates(el) {
         if (m) addCandidate(out, m[1]);
     });
 
-    // camelCase metadata rows used by the 2026 lockup DOM.
+    // camelCase metadata rows used by the 2026 lockup DOM. Collaboration
+    // videos render each channel as its own metadata text span with no link,
+    // so every span becomes an individual candidate.
     el.querySelectorAll(
         ".ytContentMetadataViewModelMetadataText, " +
         ".yt-content-metadata-view-model__metadata-text"
@@ -55,12 +60,6 @@ function channelCandidates(el) {
     ).forEach(x => addCandidate(out, x.textContent));
 
     // Avatar aria-label fallback, e.g. "Go to channel NTD".
-    el.querySelectorAll("[aria-label]").forEach(x => {
-        const m = (x.getAttribute("aria-label") || "").match(/Go to channel\s+(.+)/i);
-        if (m) addCandidate(out, m[1]);
-    });
-
-    // Channel cards put the display name on the first text line
     // (e.g. "NTD" above "@ntdtv"). Only trust this when a channel link exists.
     if (el.querySelector('a[href^="/@"]')) {
         const first = (el.innerText || "").split("\n").map(s => s.trim()).filter(Boolean)[0];
@@ -117,15 +116,24 @@ async function applyLockup(el, force) {
 function ensureBlockButton(el) {
     if (el.classList.contains("blocked")) return;
     if (el.querySelector(".cb_block_button")) return;
-    const link = [...el.querySelectorAll('a[href^="/@"]')].find(a => (a.textContent || "").trim());
-    if (!link) return;
+    // Find the anchor to insert before: prefer the channel link, but
+    // collaboration videos have no channel link at all — fall back to the
+    // first metadata text span (e.g. "PIVOT CAREER" in the byline row).
+    let anchor = [...el.querySelectorAll('a[href^="/@"]')].find(a => (a.textContent || "").trim());
+    if (!anchor) {
+        anchor = el.querySelector(
+            ".ytContentMetadataViewModelMetadataText, " +
+            ".yt-content-metadata-view-model__metadata-text"
+        );
+    }
+    if (!anchor) return;
     // Prefer untranslated title: 沉浸式翻译 rewrites textContent but not title.
-    let name = (link.getAttribute("title") || "").trim();
+    let name = (anchor.getAttribute("title") || "").trim();
     if (!name) {
-        const heading = link.closest("h3[title], [title]");
+        const heading = anchor.closest("h3[title], [title]");
         name = (heading?.getAttribute("title") || "").trim();
     }
-    if (!name) name = (link.textContent || "").trim();
+    if (!name) name = (anchor.textContent || "").trim();
     if (!name) return;
     const btn = createBlockBtnElement(name);
     btn.addEventListener("click", ev => {
@@ -133,7 +141,7 @@ function ensureBlockButton(el) {
         ev.stopPropagation();
         blockUserChannel(name);
     });
-    link.insertAdjacentElement("beforebegin", btn);
+    anchor.insertAdjacentElement("beforebegin", btn);
 }
 
 function scanLockups(root, force) {
