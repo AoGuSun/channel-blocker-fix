@@ -29,5 +29,5 @@
    "name": "Channel Blocker (Fixed)",
    "options_page": "./ui/settings/index.html",
    "permissions": [ "storage", "unlimitedStorage", "tabs" ],
-   "version": "3.0.5.1"
+   "version": "3.0.5.2"
 }
